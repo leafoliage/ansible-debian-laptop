@@ -105,3 +105,6 @@
       - cloud-guest-utils
     state: present
   become: true
+
+- name: Install rclone
+  ansible.builtin.import_tasks: rclone.yml

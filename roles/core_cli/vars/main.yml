@@ -1,0 +1,6 @@
+---
+core_cli_rclone_download_url: https://downloads.rclone.org/rclone-current-linux-amd64.zip
+core_cli_rclone_tmp_zip: /tmp/rclone-current-linux-amd64.zip
+core_cli_rclone_tmp_extract_dir: /tmp/rclone-extract
+core_cli_rclone_bin_path: /usr/bin/rclone
+core_cli_rclone_man_path: /usr/local/share/man/man1/rclone.1

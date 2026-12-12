@@ -1,0 +1,3 @@
+---
+rclone_icloud_service_dir: "/home/{{ username }}/.config/systemd/user"
+rclone_icloud_service_name: rclone-mount-icloud-drive.service

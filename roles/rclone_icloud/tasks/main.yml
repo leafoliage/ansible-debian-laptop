@@ -1,0 +1,34 @@
+---
+- name: Create iCloud Drive mount point
+  ansible.builtin.file:
+    path: /icloud
+    state: directory
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: "0755"
+  become: true
+
+- name: Create systemd user unit directory
+  ansible.builtin.file:
+    path: "{{ rclone_icloud_service_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create rclone iCloud Drive mount service
+  ansible.builtin.copy:
+    src: "{{ rclone_icloud_service_name }}"
+    dest: "{{ rclone_icloud_service_dir }}/{{ rclone_icloud_service_name }}"
+    mode: "0644"
+
+- name: Reload systemd user manager
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+
+- name: Notice — configure the iCloud remote before starting the service
+  ansible.builtin.debug:
+    msg:
+      - "The '{{ rclone_icloud_service_name }}' user service is created (not enabled)."
+      - "Configure the 'icloud:' remote with 'rclone config' before starting the service."
+      - "Then start it with: systemctl --user start {{ rclone_icloud_service_name }}"
+      - "And enable it on login with: systemctl --user enable {{ rclone_icloud_service_name }}"

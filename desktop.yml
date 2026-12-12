@@ -38,5 +38,5 @@
       tags: vpn
     - role: obsidian
       tags: obsidian
-    - role: rclone
-      tags: rclone
+    - role: rclone_icloud
+      tags: rclone_icloud

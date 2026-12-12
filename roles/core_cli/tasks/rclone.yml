@@ -1,0 +1,72 @@
+---
+- name: Ensure unzip is installed
+  ansible.builtin.apt:
+    name: unzip
+    state: present
+  become: true
+
+- name: Download rclone archive
+  ansible.builtin.get_url:
+    url: "{{ core_cli_rclone_download_url }}"
+    dest: "{{ core_cli_rclone_tmp_zip }}"
+    mode: "0644"
+
+- name: Create rclone extraction directory
+  ansible.builtin.file:
+    path: "{{ core_cli_rclone_tmp_extract_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Extract rclone archive
+  ansible.builtin.unarchive:
+    src: "{{ core_cli_rclone_tmp_zip }}"
+    dest: "{{ core_cli_rclone_tmp_extract_dir }}"
+    remote_src: true
+
+- name: Locate extracted rclone directory
+  ansible.builtin.find:
+    paths: "{{ core_cli_rclone_tmp_extract_dir }}"
+    patterns: "rclone-*-linux-amd64"
+    file_type: directory
+  register: core_cli_rclone_extracted
+
+- name: Set extracted directory fact
+  ansible.builtin.set_fact:
+    core_cli_rclone_src_dir: "{{ core_cli_rclone_extracted.files[0].path }}"
+
+- name: Install rclone binary
+  ansible.builtin.copy:
+    src: "{{ core_cli_rclone_src_dir }}/rclone"
+    dest: "{{ core_cli_rclone_bin_path }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Ensure manual page directory exists
+  ansible.builtin.file:
+    path: "{{ core_cli_rclone_man_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install rclone manual page
+  ansible.builtin.copy:
+    src: "{{ core_cli_rclone_src_dir }}/rclone.1"
+    dest: "{{ core_cli_rclone_man_path }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Remove rclone temporary files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ core_cli_rclone_tmp_zip }}"
+    - "{{ core_cli_rclone_tmp_extract_dir }}"
