@@ -1,5 +1,7 @@
 ---
 ansible_become_method: su
+# Login shell, so root gets ENV_SUPATH (incl. /usr/sbin) instead of the SSH user's PATH
+ansible_become_flags: "-l"
 ansible_become_user: root
 ansible_user: leaf
 automation_pubkey: "{{ lookup('ansible.builtin.file', lookup('ansible.builtin.env', 'AUTOMATION_PUBKEY_FILE')) }}"
